@@ -158,21 +158,10 @@
               alt="User Image" />
             <p>
               {{Auth::user()->name}}({{Auth::user()->roles->pluck('name')->implode(', ')}})
-              <small>Member since Nov. 2023</small>
+              <small>Member since {{ Auth::user()->created_at->format('M. Y') }}</small>
             </p>
           </li>
           <!--end::User Image-->
-          <!--begin::Menu Body-->
-          <li class="user-body">
-            <!--begin::Row-->
-            <div class="row">
-              <div class="col-4 text-center"><a href="#">Followers</a></div>
-              <div class="col-4 text-center"><a href="#">Sales</a></div>
-              <div class="col-4 text-center"><a href="#">Friends</a></div>
-            </div>
-            <!--end::Row-->
-          </li>
-          <!--end::Menu Body-->
           <!--begin::Menu Footer-->
           <li class="user-footer">
             <a href="{{ route('profile.edit') }}" class="btn btn-default btn-flat">Profile</a>
