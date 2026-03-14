@@ -71,9 +71,24 @@
                 <td>{{ $role->level }}</td>
                 <td>
                   @if ($role->permissions->count())
-                    {{ $role->permissions->pluck('name')->join(', ') }}
+                    @php
+                      $groupedPermissions = $role->permissions->groupBy(function($perm) {
+                          $parts = explode(' ', $perm->name);
+                          return count($parts) > 1 ? end($parts) : 'Other';
+                      });
+                    @endphp
+                    <div class="d-flex flex-column gap-1">
+                      @foreach($groupedPermissions as $entity => $perms)
+                        <div>
+                          <strong class="text-capitalize small" style="width: 70px; display: inline-block;">{{ $entity }}:</strong>
+                          @foreach($perms as $perm)
+                            <span class="badge bg-secondary fw-normal text-capitalize">{{ explode(' ', $perm->name)[0] }}</span>
+                          @endforeach
+                        </div>
+                      @endforeach
+                    </div>
                   @else
-                    <span class="text-muted">No permissions</span>
+                    <span class="text-muted small">No permissions</span>
                   @endif
                 </td>
 

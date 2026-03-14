@@ -72,7 +72,8 @@ class UserController extends Controller implements HasMiddleware
         $currentLevel = $authRoles->isNotEmpty() ? $authRoles->min('level') : PHP_INT_MAX;
 
         // roles that current user is allowed to assign (level >= currentLevel)
-        $roles = Role::where('level', '>=', $currentLevel)->orderBy('level')->get();
+        // eager load permissions to display on the form
+        $roles = Role::with('permissions')->where('level', '>=', $currentLevel)->orderBy('level')->get();
 
         return view('users.create', compact('roles'));
     }
@@ -120,7 +121,8 @@ class UserController extends Controller implements HasMiddleware
         $authRoles = auth()->user()->roles ?? collect();
         $currentLevel = $authRoles->isNotEmpty() ? $authRoles->min('level') : PHP_INT_MAX;
 
-        $roles = Role::where('level', '>=', $currentLevel)->orderBy('level')->get();
+        // eager load permissions to display on the form
+        $roles = Role::with('permissions')->where('level', '>=', $currentLevel)->orderBy('level')->get();
         $userRoleIds = $user->roles->pluck('id')->toArray();
 
         return view('users.edit', compact('user', 'roles', 'userRoleIds'));

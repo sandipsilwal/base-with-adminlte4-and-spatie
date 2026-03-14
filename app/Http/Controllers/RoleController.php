@@ -15,8 +15,8 @@ class RoleController extends Controller implements HasMiddleware
     {
         return [
             new Middleware('permission:view roles', only: ['index']), //user must have 'view roles' permission to access the index folder
-            new Middleware('permission:create roles', only: ['create','store']), // user must have 'create roles' permission to access the create and store method
-            new Middleware('permission:update roles', only: ['edit','update']), // user must have 'update roles' permission to access the edit and update method
+            new Middleware('permission:create roles', only: ['create', 'store']), // user must have 'create roles' permission to access the create and store method
+            new Middleware('permission:update roles', only: ['edit', 'update']), // user must have 'update roles' permission to access the edit and update method
             new Middleware('permission:delete roles', only: ['destroy']), // user must have 'delete roles' permission to access the destroy method
         ];
     }
@@ -36,8 +36,8 @@ class RoleController extends Controller implements HasMiddleware
         if ($q) {
             $query->where(function ($w) use ($q) {
                 $w->where('name', 'like', "%{$q}%")
-                  ->orWhere('guard_name', 'like', "%{$q}%")
-                  ->orWhere('level', 'like', "%{$q}%");
+                    ->orWhere('guard_name', 'like', "%{$q}%")
+                    ->orWhere('level', 'like', "%{$q}%");
             });
         }
 
@@ -51,10 +51,13 @@ class RoleController extends Controller implements HasMiddleware
 
         return view('roles.index', compact('roles', 'q', 'perPage', 'sort', 'direction'));
     }
-    
+
     public function create()
     {
-        $permissions = Permission::orderBy('name')->get();
+        $permissions = Permission::all()->groupBy(function ($perm) {
+            $parts = explode(' ', $perm->name);
+            return count($parts) > 1 ? end($parts) : 'Other';
+        });
         return view('roles.create', compact('permissions'));
     }
 
@@ -90,7 +93,12 @@ class RoleController extends Controller implements HasMiddleware
         if ($role->level < $auth->role_level) {
             return back()->with('error', 'You cannot edit a higher-level role.');
         }
-        $permissions = Permission::orderBy('name')->get();
+
+        $permissions = Permission::all()->groupBy(function ($perm) {
+            $parts = explode(' ', $perm->name);
+            return count($parts) > 1 ? end($parts) : 'Other';
+        });
+
         $rolePermissions = $role->permissions->pluck('id')->toArray();
 
         return view('roles.edit', compact('role', 'permissions', 'rolePermissions'));
@@ -115,7 +123,7 @@ class RoleController extends Controller implements HasMiddleware
 
     public function destroy(Role $role)
     {
-         $auth = auth()->user();
+        $auth = auth()->user();
 
         if ($role->level < $auth->role_level) {
             return back()->with('error', 'You cannot delete a higher-level role.');
